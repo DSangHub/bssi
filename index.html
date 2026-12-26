@@ -78,3 +78,35 @@
   </script>
 </body>
 </html>
+<div class="screen onboarding">
+  <h1>Welcome to Boss Intelligence</h1>
+  <p class="muted">AI for everyday tasks — one command does it all.</p>
+  
+  <form id="onboardForm" class="card">
+    <label>
+      <span>Phone or email</span>
+      <input name="contact" type="text" inputmode="email" placeholder="+254 712 345 678 or you@example.com" required>
+    </label>
+    <button type="button" id="geoBtn" class="btn btn-ghost">
+      <span>📍 Use my location for local language</span>
+    </button>
+    <button type="submit" class="btn btn-primary btn-block">Get started</button>
+  </form>
+</div> <div class="screen home">
+  <h1>What can I do for you?</h1>
+  <button id="voiceBtn" class="voice-btn" aria-label="Speak your command">
+    <span class="voice-icon">🎙</span>
+    <span class="voice-label">Tap to speak</span>
+  </button>
+  <div id="voiceResult" class="voice-result" hidden></div>
+  
+  <section class="quick">
+    <h2>Try</h2>
+    <div class="chips">
+      <button class="chip" data-cmd="prices of rice">Prices of rice</button>
+      <button class="chip" data-cmd="book clinic">Book clinic</button>
+      <button class="chip" data-cmd="food near me">Food near me</button>
+      <button class="chip" data-cmd="new phones">New phones</button>
+    </div>
+  </section>
+</div>
