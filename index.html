@@ -1,112 +1,200 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0f172a">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="description" content="Boss Intelligence — AI for everyday tasks, one command at a time.">
   <title>Bssi.app — Boss Intelligence</title>
   <style>
-    /* Design tokens */
-    :root {
-      --bg: #f8fafc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f9;
-      --text: #0f172a;
-      --muted: #64748b;
-      --border: #e2e8f0;
-      --accent: #10b981;
-      --accent-ink: #ffffff;
-      --accent-soft: #d1fae5;
-      --danger: #ef4444;
-      --warn: #f59e0b;
-      --radius: 14px;
-      --radius-sm: 10px;
-      --shadow: 0 1px 2px rgba(15,23,42,.06), 0 8px 24px -8px rgba(15,23,42,.10);
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    }
-    @media (prefers-color-scheme: dark) {
-      :root {
-        --bg: #0b1220;
-        --surface: #111a2e;
-        --surface-2: #1a2540;
-        --text: #e6eefc;
-        --muted: #93a4c4;
-        --border: #22304d;
-        --accent-soft: #0f3d2e;
-        --shadow: 0 1px 2px rgba(0,0,0,.4), 0 8px 24px -8px rgba(0,0,0,.6);
-      }
-    }
-    * { box-sizing: border-box; }
-    html, body { margin: 0; padding: 0; }
-    body {
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text);
-      -webkit-font-smoothing: antialiased;
-      min-height: 100dvh;
-      display: flex;
-      flex-direction: column;
-    }
-    /* ... */
+    :root{color-scheme:light;--bg:#f7f9fa;--surface:#fff;--soft:#edf5f1;--text:#122a27;--muted:#526661;--border:#dbe5e1;--accent:#087a54;--accent-hover:#056641;--ink:#fff;--shadow:0 18px 60px -30px #123a3333;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+    *{box-sizing:border-box}
+    [hidden]{display:none!important}
+    body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 var(--font);min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}
+    button,input,textarea{font:inherit}
+    button,a{touch-action:manipulation}
+    button{cursor:pointer}
+    a{color:inherit}
+    button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b07821;outline-offset:3px}
+    .topbar{max-width:1160px;width:100%;margin:auto auto 0;display:flex;justify-content:space-between;align-items:center;padding:24px clamp(20px,4vw,48px)}
+    .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;letter-spacing:-2px;font-weight:850;font-size:34px;line-height:1}
+    .logo-mark{background:var(--accent);color:white;width:43px;height:43px;display:grid;place-items:center;border-radius:13px;font-size:35px;letter-spacing:-3px;padding:0 4px 3px 0}
+    .logo-dot{font-size:20px;letter-spacing:-.7px;color:var(--accent)}
+    .lang-pill{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:8px 16px;color:var(--text);font-weight:700}
+    .main{width:min(1064px,100%);margin:0 auto;padding:30px 24px 52px;flex:1;display:grid;align-content:center}
+    .landing{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,6vw,84px);align-items:center}
+    .eyebrow{font-size:14px;font-weight:800;color:var(--accent);letter-spacing:.02em;margin:0 0 18px}
+    h1{font-size:clamp(38px,6vw,67px);line-height:1.06;letter-spacing:-.055em;margin:0 0 20px;font-weight:800}
+    h2{font-size:23px;line-height:1.2;letter-spacing:-.028em;margin:0 0 16px}
+    .lead{font-size:clamp(17px,2.1vw,21px);color:var(--muted);max-width:470px;margin:0 0 26px}
+    .tasks{display:grid;gap:10px;margin-top:30px}
+    .task{display:flex;align-items:center;gap:12px;color:var(--text);font-weight:600}
+    .task-icon{display:grid;place-items:center;background:var(--soft);border-radius:12px;width:38px;height:38px;font-size:19px}
+    .card{background:var(--surface);border:1px solid var(--border);box-shadow:var(--shadow);border-radius:24px;padding:clamp(22px,4vw,36px)}
+    .muted,.note{color:var(--muted)}
+    .note{font-size:13px;margin:12px 0 0}
+    label{display:block;font-size:14px;font-weight:700;margin:24px 0 8px}
+    input,textarea{display:block;width:100%;border:1px solid #aebfb8;background:var(--surface);color:var(--text);border-radius:12px;padding:13px 14px;min-width:0}
+    textarea{resize:vertical;min-height:90px}
+    .btn{border:0;border-radius:12px;padding:13px 16px;font-weight:750;min-height:48px;display:inline-flex;align-items:center;justify-content:center;gap:9px}
+    .btn-block{width:100%}
+    .btn-primary{background:var(--accent);color:var(--ink)}
+    .btn-primary:hover{background:var(--accent-hover)}
+    .btn-ghost{background:var(--soft);color:var(--accent)}
+    .actions{display:grid;gap:12px;margin-top:16px}
+    .status{font-size:14px;min-height:0;color:var(--muted);margin:12px 0 0;overflow-wrap:anywhere}
+    .command-screen{max-width:660px;width:100%;margin:0 auto}
+    .command-screen h1{font-size:clamp(32px,5vw,46px)}
+    .voice-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--border);background:var(--soft);color:var(--accent);border-radius:16px;padding:20px;font-weight:800;font-size:19px}
+    .voice-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:white;font-size:22px}
+    .chips{display:flex;flex-wrap:wrap;gap:8px}
+    .chip{border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:650;padding:9px 12px;border-radius:24px}
+    .chip:hover{background:var(--soft)}
+    .quick{margin-top:24px}
+    .quick h2{font-size:16px;margin-bottom:10px}
+    .voice-result{background:var(--soft);border-radius:12px;padding:14px;margin-top:14px;color:var(--text);overflow-wrap:anywhere}
+    .bottomnav{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;border-top:1px solid var(--border);background:var(--surface);padding:12px 14px calc(12px + env(safe-area-inset-bottom));}
+    .bottomnav a{font-size:14px;text-decoration:none;color:var(--muted);font-weight:650;border-radius:10px;padding:9px 14px}
+    .bottomnav a[aria-current="page"]{color:var(--accent);background:var(--soft)}
+    .footer{max-width:1064px;width:100%;margin:auto auto 0;border-top:1px solid var(--border);padding:18px 24px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+    @media(max-width:700px){.topbar{padding:18px 20px}.main{padding:22px 20px 32px;align-content:start}.landing{grid-template-columns:1fr;gap:24px}.eyebrow{margin-bottom:12px}.tasks{margin-top:18px;grid-template-columns:1fr 1fr;font-size:13px}.task{gap:7px}.task-icon{width:32px;height:32px;flex-shrink:0}.lead{margin-bottom:16px}.card{border-radius:20px}.footer{padding:16px 20px}.bottomnav{gap:0}.bottomnav a{padding:9px 12px}}
+    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1b19;--surface:#162723;--soft:#203b31;--text:#edf7f2;--muted:#b1c5bc;--border:#314940;--accent:#60d6a4;--accent-hover:#7ae4b8;--ink:#092a1e;--shadow:none}.logo-mark,.voice-icon{color:var(--ink)}}
   </style>
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#/home">
-      <span class="logo-mark" aria-hidden="true">
-        <span class="lm-b">b</span><span class="lm-o">o</span>
-      </span>
-      <span class="logo-word">ssi<span class="logo-dot">.app</span></span>
-    </a>
-    <button class="lang-pill" id="langPill" aria-label="Language">EN</button>
+    <a class="brand" href="#/home" aria-label="Bssi.app home"><span class="logo-mark" aria-hidden="true">b</span><span>ssi<span class="logo-dot">.app</span></span></a>
+    <button type="button" class="lang-pill" id="langPill" aria-label="Switch language to Kiswahili">EN</button>
   </header>
-
-  <main id="main" class="main"></main>
-
-  <nav class="bottomnav" id="bottomnav" hidden>
-    <a href="#/home" data-tab="home">Home</a>
-    <a href="#/business" data-tab="business">Business</a>
-    <a href="#/ads" data-tab="ads">Ads</a>
-    <a href="#/profile" data-tab="profile">Profile</a>
+  <main id="main" class="main">
+    <section id="onboarding" class="landing">
+      <div>
+        <p class="eyebrow">Boss Intelligence</p>
+        <h1 data-i="welcome">Your everyday tasks.<br>One command.</h1>
+        <p class="lead" data-i="intro">AI for everyday tasks — just speak or type what you need.</p>
+        <div class="tasks">
+          <div class="task"><span class="task-icon" aria-hidden="true">🛒</span><span data-i="prices">Check prices</span></div>
+          <div class="task"><span class="task-icon" aria-hidden="true">📅</span><span data-i="clinic">Find appointments</span></div>
+          <div class="task"><span class="task-icon" aria-hidden="true">📍</span><span data-i="food">Discover places nearby</span></div>
+          <div class="task"><span class="task-icon" aria-hidden="true">🎙</span><span data-i="voice">Use your voice</span></div>
+        </div>
+      </div>
+      <form id="onboardForm" class="card">
+        <h2 data-i="startTitle">Welcome to Boss Intelligence</h2>
+        <p class="muted" data-i="startIntro">Get started with your phone or email.</p>
+        <label for="contact" data-i="contact">Phone or email</label>
+        <input id="contact" name="contact" type="text" autocomplete="username" placeholder="+254 712 345 678 or you@example.com" required maxlength="254">
+        <div class="actions">
+          <button type="button" id="geoBtn" class="btn btn-ghost" data-i="location">📍 Use my location for local language</button>
+          <button type="submit" class="btn btn-primary" data-i="start">Get started</button>
+        </div>
+        <p id="onboardStatus" class="status" role="status" aria-live="polite"></p>
+        <p class="note" data-i="privacy">This preview does not create an account or send your contact details to a server.</p>
+      </form>
+    </section>
+    <section id="home" class="command-screen" hidden>
+      <h1 data-i="ask">What can I do for you?</h1>
+      <div class="card">
+        <button id="voiceBtn" class="voice-btn" type="button"><span class="voice-icon" aria-hidden="true">🎙</span><span id="voiceLabel" data-i="speak">Tap to speak</span></button>
+        <form id="commandForm">
+          <label for="command" data-i="type">Or type your command</label>
+          <textarea id="command" required maxlength="500" placeholder="What do you need help with?"></textarea>
+          <div class="actions"><button type="submit" class="btn btn-primary" data-i="send">Send command</button></div>
+        </form>
+        <div id="voiceResult" class="voice-result" role="status" aria-live="polite" hidden></div>
+        <section class="quick">
+          <h2 data-i="try">Try</h2>
+          <div class="chips">
+            <button class="chip" type="button" data-i="rice">Prices of rice</button>
+            <button class="chip" type="button" data-i="book">Book clinic</button>
+            <button class="chip" type="button" data-i="nearby">Food near me</button>
+            <button class="chip" type="button" data-i="phones">New phones</button>
+          </div>
+        </section>
+      </div>
+    </section>
+    <section id="other" class="command-screen" hidden>
+      <h1 id="otherTitle"></h1>
+      <div class="card"><p id="otherText" class="muted"></p><button id="backBtn" class="btn btn-ghost" type="button" data-i="back">Back to home</button><button id="resetBtn" class="btn btn-ghost" type="button" data-i="reset" hidden>Start over</button></div>
+    </section>
+  </main>
+  <nav class="bottomnav" id="bottomnav" aria-label="Main navigation" hidden>
+    <a href="#/home" data-tab="home" data-i="homeNav">Home</a>
+    <a href="#/business" data-tab="business" data-i="businessNav">Business</a>
+    <a href="#/ads" data-tab="ads" data-i="adsNav">Ads</a>
+    <a href="#/profile" data-tab="profile" data-i="profileNav">Profile</a>
   </nav>
-
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
+  <footer class="footer" id="footer"><span>© Bssi.app</span><span>Boss Intelligence</span></footer>
   <script>
-    /* ... */
+    (() => {
+      "use strict";
+      const $ = id => document.getElementById(id);
+      const en = {welcome:"Your everyday tasks. One command.",intro:"AI for everyday tasks — just speak or type what you need.",prices:"Check prices",clinic:"Find appointments",food:"Discover places nearby",voice:"Use your voice",startTitle:"Welcome to Boss Intelligence",startIntro:"Get started with your phone or email.",contact:"Phone or email",location:"📍 Use my location for local language",start:"Get started",privacy:"This preview does not create an account or send your contact details to a server.",ask:"What can I do for you?",speak:"Tap to speak",type:"Or type your command",send:"Send command",try:"Try",rice:"Prices of rice",book:"Book clinic",nearby:"Food near me",phones:"New phones",homeNav:"Home",businessNav:"Business",adsNav:"Ads",profileNav:"Profile",back:"Back to home",reset:"Start over",invalid:"Enter a valid phone number or email address.",locating:"Requesting your location…",located:"Location received. Choose English or Kiswahili using the language button.",geoError:"Location is unavailable. You can still choose a language and continue.",geoUnsupported:"Location is not supported on this device.",notConnected:"Your command is ready. AI services are not connected yet, so no search or booking has been made.",voiceUnsupported:"Voice recognition is unavailable in this browser. You can type your command instead.",listening:"Listening…",voiceError:"Could not capture speech. Try again or type your command.",coming:"This section is not connected yet.",profile:"You are using a local preview session. No account has been created.",placeholder:"What do you need help with?"};
+      const sw = {welcome:"Kazi zako za kila siku. Amri moja.",intro:"AI kwa kazi za kila siku — sema au andika unachohitaji.",prices:"Angalia bei",clinic:"Pata miadi",food:"Gundua maeneo karibu nawe",voice:"Tumia sauti yako",startTitle:"Karibu Boss Intelligence",startIntro:"Anza kwa nambari ya simu au barua pepe.",contact:"Simu au barua pepe",location:"📍 Tumia eneo langu kuchagua lugha",start:"Anza",privacy:"Onyesho hili halifungui akaunti wala kutuma maelezo yako kwa seva.",ask:"Nikusaidie nini?",speak:"Gusa ili kuzungumza",type:"Au andika amri yako",send:"Tuma amri",try:"Jaribu",rice:"Bei za mchele",book:"Weka miadi ya kliniki",nearby:"Chakula karibu nami",phones:"Simu mpya",homeNav:"Mwanzo",businessNav:"Biashara",adsNav:"Matangazo",profileNav:"Wasifu",back:"Rudi mwanzo",reset:"Anza upya",invalid:"Weka nambari halali ya simu au barua pepe.",locating:"Tunaomba eneo lako…",located:"Eneo limepokelewa. Chagua Kiingereza au Kiswahili kwa kitufe cha lugha.",geoError:"Eneo halipatikani. Bado unaweza kuchagua lugha na kuendelea.",geoUnsupported:"Kifaa hiki hakitumii huduma ya eneo.",notConnected:"Amri iko tayari. Huduma za AI bado hazijaunganishwa; hakuna utafutaji au miadi iliyofanywa.",voiceUnsupported:"Utambuzi wa sauti haupatikani. Andika amri yako.",listening:"Ninasikiliza…",voiceError:"Sauti haikupatikana. Jaribu tena au andika amri.",coming:"Sehemu hii bado haijaunganishwa.",profile:"Unatumia onyesho la ndani. Hakuna akaunti iliyofunguliwa.",placeholder:"Unahitaji msaada gani?"};
+      const read = key => { try{return sessionStorage.getItem(key)}catch{return null} };
+      const write = (key,value) => {try{value===null?sessionStorage.removeItem(key):sessionStorage.setItem(key,value)}catch{}};
+      let lang=read("bssi.lang")==="sw"?"sw":"en", started=read("bssi.started")==="yes";
+      let recognition=null, statusKey="", resultKey="";
+      const t=key=>(lang==="sw"?sw:en)[key]||key;
+      const status=key=>{statusKey=key;$("onboardStatus").textContent=key?t(key):""};
+      const result=key=>{resultKey=key;$("voiceResult").hidden=!key;$("voiceResult").textContent=key?t(key):""};
+      const route=()=>{
+        const tab=location.hash.replace(/^#\//,"")||"home";
+        const current=["home","business","ads","profile"].includes(tab)?tab:"home";
+        $("onboarding").hidden=started;
+        $("home").hidden=!started||current!=="home";
+        $("other").hidden=!started||current==="home";
+        $("bottomnav").hidden=!started;
+        $("footer").hidden=started;
+        if(started&&current!=="home"){
+          $("otherTitle").textContent=t(current+"Nav");
+          $("otherText").textContent=t(current==="profile"?"profile":"coming");
+          $("resetBtn").hidden=current!=="profile";
+        }
+        document.querySelectorAll("[data-tab]").forEach(a=>{if(a.dataset.tab===current)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+      };
+      const translate=()=>{
+        document.documentElement.lang=lang;
+        document.querySelectorAll("[data-i]").forEach(el=>{if(el.id==="voiceLabel"&&recognition)return;el.textContent=t(el.dataset.i)});
+        $("langPill").textContent=lang==="sw"?"SW":"EN";
+        $("langPill").setAttribute("aria-label",lang==="sw"?"Badili lugha iwe Kiingereza":"Switch language to Kiswahili");
+        $("command").placeholder=t("placeholder");
+        status(statusKey);result(resultKey);route();
+      };
+      $("langPill").addEventListener("click",()=>{lang=lang==="en"?"sw":"en";write("bssi.lang",lang);translate()});
+      $("onboardForm").addEventListener("submit",e=>{
+        e.preventDefault();
+        const value=$("contact").value.trim();
+        const valid=/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value)||(/^\+?[\d\s().-]+$/.test(value)&&value.replace(/\D/g,"").length>=7&&value.replace(/\D/g,"").length<=15);
+        if(!valid){status("invalid");$("contact").focus();return}
+        started=true;write("bssi.started","yes");$("contact").value="";status("");location.hash="#/home";route();$("voiceBtn").focus();
+      });
+      $("geoBtn").addEventListener("click",()=>{
+        if(!navigator.geolocation){status("geoUnsupported");return}
+        status("locating");
+        navigator.geolocation.getCurrentPosition(()=>{
+          if((navigator.language||"").toLowerCase().startsWith("sw")){lang="sw";write("bssi.lang",lang);translate()}
+          status("located");
+        },()=>status("geoError"),{timeout:10000,maximumAge:60000});
+      });
+      document.querySelectorAll(".chip").forEach(chip=>chip.addEventListener("click",()=>{$("command").value=t(chip.dataset.i);$("command").focus();result("")}));
+      $("commandForm").addEventListener("submit",e=>{e.preventDefault();if($("command").value.trim())result("notConnected")});
+      $("voiceBtn").addEventListener("click",()=>{
+        if(recognition){recognition.stop();return}
+        const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
+        if(!SpeechRecognition){result("voiceUnsupported");$("command").focus();return}
+        const active=new SpeechRecognition();recognition=active;active.lang=lang==="sw"?"sw-KE":"en-KE";active.interimResults=false;
+        active.onstart=()=>{$("voiceLabel").textContent=t("listening");result("")};
+        active.onresult=e=>{$("command").value=e.results[0][0].transcript;$("command").focus()};
+        active.onerror=()=>result("voiceError");
+        active.onend=()=>{recognition=null;$("voiceLabel").textContent=t("speak")};
+        try{active.start()}catch{recognition=null;$("voiceLabel").textContent=t("speak");result("voiceError")}
+      });
+      $("backBtn").addEventListener("click",()=>{location.hash="#/home";route()});
+      $("resetBtn").addEventListener("click",()=>{started=false;write("bssi.started",null);$("command").value="";result("");location.hash="#/home";route();$("contact").focus()});
+      window.addEventListener("hashchange",route);translate();
+    })();
   </script>
 </body>
 </html>
-<div class="screen onboarding">
-  <h1>Welcome to Boss Intelligence</h1>
-  <p class="muted">AI for everyday tasks — one command does it all.</p>
-  
-  <form id="onboardForm" class="card">
-    <label>
-      <span>Phone or email</span>
-      <input name="contact" type="text" inputmode="email" placeholder="+254 712 345 678 or you@example.com" required>
-    </label>
-    <button type="button" id="geoBtn" class="btn btn-ghost">
-      <span>📍 Use my location for local language</span>
-    </button>
-    <button type="submit" class="btn btn-primary btn-block">Get started</button>
-  </form>
-</div> <div class="screen home">
-  <h1>What can I do for you?</h1>
-  <button id="voiceBtn" class="voice-btn" aria-label="Speak your command">
-    <span class="voice-icon">🎙</span>
-    <span class="voice-label">Tap to speak</span>
-  </button>
-  <div id="voiceResult" class="voice-result" hidden></div>
-  
-  <section class="quick">
-    <h2>Try</h2>
-    <div class="chips">
-      <button class="chip" data-cmd="prices of rice">Prices of rice</button>
-      <button class="chip" data-cmd="book clinic">Book clinic</button>
-      <button class="chip" data-cmd="food near me">Food near me</button>
-      <button class="chip" data-cmd="new phones">New phones</button>
-    </div>
-  </section>
-</div>
