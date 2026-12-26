@@ -19,7 +19,9 @@
     button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid #b07821;outline-offset:3px}
     .topbar{max-width:1160px;width:100%;margin:auto auto 0;display:flex;justify-content:space-between;align-items:center;padding:24px clamp(20px,4vw,48px)}
     .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;letter-spacing:-2px;font-weight:850;font-size:34px;line-height:1}
-    .logo-mark{background:var(--accent);color:white;width:43px;height:43px;display:grid;place-items:center;border-radius:13px;font-size:35px;letter-spacing:-3px;padding:0 4px 3px 0}
+    .logo-mark{background:var(--accent);color:white;width:43px;height:43px;position:relative;display:block;flex:none;border-radius:13px;letter-spacing:0;overflow:hidden}
+    .lm-b{position:absolute;left:9px;bottom:3px;font-size:35px;font-weight:850;line-height:1;letter-spacing:-2px}
+    .lm-o{position:absolute;left:24px;top:4px;font-size:17px;font-weight:850;line-height:1;transform:rotate(-24deg);transform-origin:50% 80%;letter-spacing:-1px}
     .logo-dot{font-size:20px;letter-spacing:-.7px;color:var(--accent)}
     .lang-pill{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:8px 16px;color:var(--text);font-weight:700}
     .main{width:min(1064px,100%);margin:0 auto;padding:30px 24px 52px;flex:1;display:grid;align-content:center}
@@ -125,7 +127,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#/home" aria-label="Bssi.app home"><span class="logo-mark" aria-hidden="true">b</span><span>ssi<span class="logo-dot">.app</span></span></a>
+    <a class="brand" href="#/home" aria-label="Bssi.app home"><span class="logo-mark" aria-hidden="true"><span class="lm-b">b</span><span class="lm-o">o</span></span><span>ssi<span class="logo-dot">.app</span></span></a>
     <button type="button" class="lang-pill" id="langPill" aria-label="Switch language to Kiswahili">EN</button>
   </header>
   <main id="main" class="main">
