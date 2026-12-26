@@ -26,7 +26,7 @@
     .lang-pill{background:var(--surface);border:1px solid var(--border);border-radius:24px;padding:8px 16px;color:var(--text);font-weight:700}
     .main{width:min(1064px,100%);margin:0 auto;padding:30px 24px 52px;flex:1;display:grid;align-content:center}
     .landing{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,6vw,84px);align-items:center}
-    .eyebrow{font-size:14px;font-weight:800;color:var(--accent);letter-spacing:.02em;margin:0 0 18px}
+    .eyebrow{font-size:clamp(23px,3.2vw,34px);font-weight:850;color:#153c75;letter-spacing:-.025em;line-height:1.15;margin:0 0 18px}
     h1{font-size:clamp(38px,6vw,67px);line-height:1.06;letter-spacing:-.055em;margin:0 0 20px;font-weight:800}
     h2{font-size:23px;line-height:1.2;letter-spacing:-.028em;margin:0 0 16px}
     .lead{font-size:clamp(17px,2.1vw,21px);color:var(--muted);max-width:470px;margin:0 0 26px}
@@ -61,7 +61,7 @@
     .bottomnav a[aria-current="page"]{color:var(--accent);background:var(--soft)}
     .footer{max-width:1064px;width:100%;margin:auto auto 0;border-top:1px solid var(--border);padding:18px 24px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
     @media(max-width:700px){.topbar{padding:18px 20px}.main{padding:22px 20px 32px;align-content:start}.landing{grid-template-columns:1fr;gap:24px}.eyebrow{margin-bottom:12px}.tasks{margin-top:18px;grid-template-columns:1fr 1fr;font-size:13px}.task{gap:7px}.task-icon{width:32px;height:32px;flex-shrink:0}.lead{margin-bottom:16px}.card{border-radius:20px}.footer{padding:16px 20px}.bottomnav{gap:0}.bottomnav a{padding:9px 12px}}
-    @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0e1b19;--surface:#162723;--soft:#203b31;--text:#edf7f2;--muted:#b1c5bc;--border:#314940;--accent:#60d6a4;--accent-hover:#7ae4b8;--ink:#092a1e;--shadow:none}.logo-mark,.voice-icon{color:var(--ink)}}
+    @media(prefers-color-scheme:dark){.eyebrow{color:#9cc5ff}:root{color-scheme:dark;--bg:#0e1b19;--surface:#162723;--soft:#203b31;--text:#edf7f2;--muted:#b1c5bc;--border:#314940;--accent:#60d6a4;--accent-hover:#7ae4b8;--ink:#092a1e;--shadow:none}.logo-mark,.voice-icon{color:var(--ink)}}
 
     /* World map: "Simple world map.svg", Tom-b / Wikimedia Commons, CC0.
        https://commons.wikimedia.org/wiki/File:Simple_world_map.svg */
