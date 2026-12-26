@@ -1,0 +1,25 @@
+bssi-backend/
+  package.json
+  .env.example
+  src/
+    server.js (or ts)
+    db/
+      schema.sql
+      index.js
+    middleware/
+      auth.js
+      validate.js
+    routes/
+      auth.js
+      profiles.js
+      businesses.js
+      ads.js
+      payments.js
+      webhooks.js
+    services/
+      geolocation.js
+      ads.js
+      stripe.js
+      razorpay.js
+    utils/
+      language.js
