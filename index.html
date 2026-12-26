@@ -29,6 +29,10 @@
     .main{width:min(1064px,100%);margin:0 auto;padding:30px 24px 52px;flex:1;display:grid;align-content:center}
     .landing{display:grid;grid-template-columns:1.05fr .95fr;gap:clamp(24px,6vw,84px);align-items:center}
     .eyebrow{font-size:clamp(23px,3.2vw,34px);font-weight:850;color:#153c75;letter-spacing:-.025em;line-height:1.15;margin:0 0 18px}
+    .brand-heading{display:flex;align-items:baseline;flex-wrap:wrap;gap:6px 12px;margin:0 0 18px}
+    .brand-heading .eyebrow{margin:0;white-space:nowrap}
+    .brand-translation{font-size:clamp(12px,1.08vw,14px);font-weight:650;line-height:1.35;color:#254c76;white-space:nowrap}
+    @media(prefers-color-scheme:dark){.brand-translation{color:#afccef}}
     h1{font-size:clamp(38px,6vw,67px);line-height:1.06;letter-spacing:-.055em;margin:0 0 20px;font-weight:800}
     h2{font-size:23px;line-height:1.2;letter-spacing:-.028em;margin:0 0 16px}
     .lead{font-size:clamp(17px,2.1vw,21px);color:var(--muted);max-width:470px;margin:0 0 26px}
@@ -135,7 +139,16 @@
   <main id="main" class="main">
     <section id="onboarding" class="landing">
       <div>
-        <p class="eyebrow">Boss Intelligence</p>
+        <div class="brand-heading">
+          <p class="eyebrow" lang="en" dir="ltr">Boss Intelligence</p>
+          <span class="brand-translation" lang="sw" dir="ltr">Akili ya bosi</span>
+          <span class="brand-translation" lang="es" dir="ltr">Inteligencia del jefe</span>
+          <span class="brand-translation" lang="fr" dir="ltr">Intelligence du patron</span>
+          <span class="brand-translation" lang="hi" dir="ltr">बॉस की बुद्धिमत्ता</span>
+          <span class="brand-translation" lang="pa" dir="ltr">ਬੌਸ ਦੀ ਬੁੱਧੀਮੱਤਾ</span>
+          <span class="brand-translation" lang="ur" dir="rtl">باس کی ذہانت</span>
+          <span class="brand-translation" lang="ar" dir="rtl">ذكاء المدير</span>
+        </div>
         <h1 data-i="welcome">Your everyday tasks.<br>One command.</h1>
         <p class="lead" data-i="intro">AI for everyday tasks — just speak or type what you need.</p>
         <div class="tasks">
