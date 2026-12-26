@@ -1,0 +1,16 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "redirects": [
+    {
+      "source": "/:path*",
+      "has": [
+        {
+          "type": "host",
+          "value": "bssi-1ak9\\.vercel\\.app"
+        }
+      ],
+      "destination": "https://bssi-nu.vercel.app/:path*",
+      "permanent": false
+    }
+  ]
+}
