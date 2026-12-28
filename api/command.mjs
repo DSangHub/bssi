@@ -1,5 +1,5 @@
 // BSSI server-only translation and Places integration (no client-side API keys).
-const languages = {en:"English",sw:"Kiswahili",es:"Spanish",fr:"French",hi:"Hindi",pa:"Punjabi (Gurmukhi)",ur:"Urdu",ar:"Arabic"};
+const languages = {en:"English",sw:"Kiswahili",es:"Spanish",fr:"French",hi:"Hindi",pa:"Punjabi (Gurmukhi)",ur:"Urdu",ar:"Arabic",zh:"Chinese (Simplified)",ja:"Japanese",ko:"Korean",id:"Indonesian"};
 const rate = new Map();
 let windowStart=0, total=0;
 const json=(body,status=200)=>Response.json(body,{status,headers:{"Cache-Control":"no-store","X-Content-Type-Options":"nosniff"}});
@@ -36,7 +36,7 @@ async function searchPlaces(text,lang,position,locality){
   const key=(process.env.GOOGLE_PLACES_API_KEY||process.env.GOOGLE_MAPS_API_KEY)?.trim();
   if(!key)return error("placesNotConfigured",503);
   if(!validPosition(position)&&!locality)return error("locationRequired",400);
-  const body={textQuery:locality?text+" — "+locality:text,languageCode:lang,pageSize:8};
+  const body={textQuery:locality?text+" — "+locality:text,languageCode:lang==="zh"?"zh-CN":lang,pageSize:8};
   if(!locality&&validPosition(position))body.locationBias={circle:{center:{latitude:position.latitude,longitude:position.longitude},radius:10000}};
   const data=await callProvider("https://places.googleapis.com/v1/places:searchText",{"X-Goog-Api-Key":key,"X-Goog-FieldMask":"places.id,places.displayName,places.formattedAddress,places.googleMapsUri,places.attributions"},body);
   const places=(data.places||[]).slice(0,8).map(p=>({id:p.id,name:p.displayName?.text||"",address:p.formattedAddress||"",url:p.googleMapsUri||"",attributions:(p.attributions||[]).map(a=>({name:a.provider||"",url:a.providerUri||""}))})).filter(p=>p.name);
