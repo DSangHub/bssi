@@ -74,6 +74,7 @@
     .command-screen{max-width:660px;width:100%;margin:0 auto}
     .command-screen h1{font-size:clamp(32px,5vw,46px)}
     .voice-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;border:1px solid var(--border);background:var(--soft);color:var(--accent);border-radius:16px;padding:20px;font-weight:800;font-size:19px}
+    .voice-note{margin:8px 0 18px;text-align:center}.voice-player{padding:10px 0}.voice-player p{font-size:14px;font-weight:700;margin:0 0 6px}.voice-player audio{display:block;width:100%;max-width:100%}
     .voice-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:50%;background:var(--accent);color:white;font-size:22px}
     .chips{display:flex;flex-wrap:wrap;gap:8px}
     .chip{border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:14px;font-weight:650;padding:9px 12px;border-radius:24px}
@@ -216,6 +217,8 @@
       <div class="daily-grid"><button type="button" class="daily-tile" data-topic="jobs"><span aria-hidden="true">💼</span><strong data-i="jobs">Jobs & income</strong></button><button type="button" class="daily-tile" data-topic="foodPrices"><span aria-hidden="true">🛒</span><strong data-i="foodPrices">Food & prices</strong></button><button type="button" class="daily-tile" data-topic="health"><span aria-hidden="true">🏥</span><strong data-i="health">Clinics & pharmacies</strong></button><button type="button" class="daily-tile" data-topic="transport"><span aria-hidden="true">🚌</span><strong data-i="transport">Transport & travel</strong></button><button type="button" class="daily-tile" data-topic="money"><span aria-hidden="true">💳</span><strong data-i="money">Money & bills</strong></button></div>
       <div class="card">
         <button id="voiceBtn" class="voice-btn" type="button"><span class="voice-icon" aria-hidden="true">🎙</span><span id="voiceLabel" data-i="speak">Tap to speak</span></button>
+        <p class="note voice-note" data-i="voiceLimits">Speak up to 5 seconds. Hear up to 10 seconds; the rest appears in text. AI-generated voice.</p>
+        <div id="voicePlayer" class="voice-player" hidden><p data-i="voiceReply">Voice reply</p><audio id="voiceAudio" controls preload="none"></audio></div>
         <form id="commandForm">
           <label for="commandMode" data-i="modeLabel">What would you like to do?</label>
           <select id="commandMode" class="field-select"><option value="places" data-i="searchMode">Find nearby places</option><option value="web" data-i="webMode">Search the web</option><option value="translate" data-i="translateMode">Translate text</option></select>
@@ -279,12 +282,14 @@
       const write = (key,value) => {try{value===null?sessionStorage.removeItem(key):sessionStorage.setItem(key,value)}catch{}};
       let lang=supported(read("bssi.lang"))?read("bssi.lang"):"en", started=read("bssi.started")==="yes";
       let recognition=null, statusKey="", resultKey="", searchPosition=null, locKey="", busy=false;
+      let geoLanguage=null, voiceRun=0, voiceStream=null, voiceTimer=null;
       let analyticsCategory="general";
       function analytics(name,channel){
         if(!bssiAnalyticsAllowed())return;
         try{window.va("event",{name,data:{channel,category:analyticsCategory,language:lang}})}catch{}
       }
-      const t=key=>dailyText[lang]?.[key]||dailyText.en[key]||serviceText[lang][key]||catalogs[lang][key]||serviceText.en[key]||en[key]||key;
+      const voiceText={"en":{"voiceLimits":"Speak up to 5 seconds. Hear up to 10 seconds; the rest appears in text. AI-generated voice.","voiceRecording":"Recording… tap to finish","voicePreparing":"Preparing your answer…","voiceReply":"Voice reply","voiceMicUnavailable":"Microphone unavailable. Allow microphone access or type your request."},"es":{"voiceLimits":"Habla hasta 5 segundos. Escucha hasta 10 segundos; el resto aparece en texto. Voz generada por IA.","voiceRecording":"Grabando… toca para terminar","voicePreparing":"Preparando tu respuesta…","voiceReply":"Respuesta de voz","voiceMicUnavailable":"No hay acceso al micrófono. Permítelo o escribe tu solicitud."},"ur":{"voiceLimits":"۵ سیکنڈ تک بولیں۔ ۱۰ سیکنڈ تک جواب سنیں، باقی تحریر میں۔ آواز AI نے بنائی ہے۔","voiceRecording":"ریکارڈنگ جاری ہے… ختم کرنے کے لیے دبائیں","voicePreparing":"آپ کا جواب تیار ہو رہا ہے…","voiceReply":"صوتی جواب","voiceMicUnavailable":"مائیکروفون دستیاب نہیں۔ اجازت دیں یا لکھیں۔"},"sw":{"voiceLimits":"Sema hadi sekunde 5. Sikiliza hadi sekunde 10; mengine kwa maandishi. Sauti ya AI.","voiceRecording":"Inarekodi… gusa kukamilisha","voicePreparing":"Jibu linaandaliwa…","voiceReply":"Jibu la sauti","voiceMicUnavailable":"Maikrofoni haipatikani. Ruhusu au andika ombi lako."},"ar":{"voiceLimits":"تحدث حتى ٥ ثوانٍ. استمع حتى ١٠ ثوانٍ والباقي مكتوب. صوت مولّد بالذكاء الاصطناعي.","voiceRecording":"جارٍ التسجيل… اضغط للإنهاء","voicePreparing":"جارٍ إعداد الإجابة…","voiceReply":"الرد الصوتي","voiceMicUnavailable":"الميكروفون غير متاح. امنح الإذن أو اكتب طلبك."},"fr":{"voiceLimits":"Parlez jusqu’à 5 secondes. Écoutez jusqu’à 10 secondes, le reste est écrit. Voix générée par IA.","voiceRecording":"Enregistrement… touchez pour terminer","voicePreparing":"Préparation de la réponse…","voiceReply":"Réponse vocale","voiceMicUnavailable":"Microphone indisponible. Autorisez-le ou écrivez votre demande."},"hi":{"voiceLimits":"5 सेकंड तक बोलें। 10 सेकंड तक सुनें; बाकी लिखित में। AI की बनाई आवाज़।","voiceRecording":"रिकॉर्डिंग… समाप्त करने के लिए टैप करें","voicePreparing":"आपका जवाब तैयार हो रहा है…","voiceReply":"आवाज़ में जवाब","voiceMicUnavailable":"माइक्रोफ़ोन उपलब्ध नहीं। अनुमति दें या लिखें।"},"pa":{"voiceLimits":"5 ਸਕਿੰਟ ਤੱਕ ਬੋਲੋ। 10 ਸਕਿੰਟ ਤੱਕ ਸੁਣੋ, ਬਾਕੀ ਲਿਖਤ ਵਿੱਚ। AI ਦੀ ਬਣਾਈ ਆਵਾਜ਼।","voiceRecording":"ਰਿਕਾਰਡਿੰਗ… ਖਤਮ ਕਰਨ ਲਈ ਟੈਪ ਕਰੋ","voicePreparing":"ਜਵਾਬ ਤਿਆਰ ਹੋ ਰਿਹਾ ਹੈ…","voiceReply":"ਆਵਾਜ਼ ਵਿੱਚ ਜਵਾਬ","voiceMicUnavailable":"ਮਾਈਕ੍ਰੋਫੋਨ ਉਪਲਬਧ ਨਹੀਂ। ਇਜਾਜ਼ਤ ਦਿਓ ਜਾਂ ਲਿਖੋ।"},"zh":{"voiceLimits":"最多说5秒，听取最多10秒的回答，其余显示为文字。AI生成的语音。","voiceRecording":"录音中…点击结束","voicePreparing":"正在准备回答…","voiceReply":"语音回答","voiceMicUnavailable":"无法使用麦克风。请授权或输入文字。"},"ja":{"voiceLimits":"最大5秒話し、最大10秒の音声回答を聞けます。残りはテキストです。AI生成音声。","voiceRecording":"録音中…タップで終了","voicePreparing":"回答を準備中…","voiceReply":"音声回答","voiceMicUnavailable":"マイクを許可するか、文字で入力してください。"},"ko":{"voiceLimits":"최대 5초 말하고, 최대 10초 음성 답변을 들으세요. 나머지는 텍스트로 표시됩니다. AI 생성 음성.","voiceRecording":"녹음 중… 탭하여 종료","voicePreparing":"답변 준비 중…","voiceReply":"음성 답변","voiceMicUnavailable":"마이크 권한을 허용하거나 입력하세요."},"id":{"voiceLimits":"Bicara hingga 5 detik. Dengarkan hingga 10 detik; sisanya dalam teks. Suara buatan AI.","voiceRecording":"Merekam… ketuk untuk selesai","voicePreparing":"Menyiapkan jawaban…","voiceReply":"Jawaban suara","voiceMicUnavailable":"Mikrofon tidak tersedia. Izinkan akses atau ketik permintaan."}};
+      const t=key=>voiceText[lang]?.[key]||voiceText.en[key]||dailyText[lang]?.[key]||dailyText.en[key]||serviceText[lang][key]||catalogs[lang][key]||serviceText.en[key]||en[key]||key;
       const status=key=>{statusKey=key;$("onboardStatus").textContent=key?t(key):""};
       const result=key=>{resultKey=key;$("voiceResult").hidden=!key;$("voiceResult").textContent=key?t(key):""};
       const route=()=>{
@@ -326,7 +331,7 @@
         ["East Asia","CN HK JP KP KR MO MN TW"],
         ["Southeast Asia","BN KH ID LA MY MM PH SG TH TL VN"],
         ["South Asia","AF BD BT IN MV NP PK LK"],
-        ["Other","AU CA GB NZ US"]
+        ["Other","AU CA GB MX NZ US"]
       ];
       function countryName(code,locale="en"){try{return new Intl.DisplayNames([locale],{type:"region"}).of(code)||code}catch{return code}}
       function populateCountries(){
@@ -404,7 +409,7 @@
           searchPosition={latitude:p.coords.latitude,longitude:p.coords.longitude};
           $("searchLocality").value="";searchStatus("locationReady");
           const deviceLanguage=(navigator.language||"").toLowerCase().split("-")[0];
-          if(!read("bssi.lang")&&supported(deviceLanguage)){lang=deviceLanguage;write("bssi.lang",lang);translate()}
+          if(!read("bssi.lang")&&!geoLanguage&&supported(deviceLanguage)){lang=deviceLanguage;write("bssi.lang",lang);translate()}
           status("located");
         });
       });
@@ -412,6 +417,7 @@
 
       function clearOutput(){
         const out=$("commandOutput");out.replaceChildren();out.hidden=true;
+        const audio=$("voiceAudio");audio.pause();audio.removeAttribute("src");$("voicePlayer").hidden=true;
       }
       function searchStatus(key){locKey=key;$("searchLocStatus").textContent=key?t(key):""}
       function syncMode(){
@@ -471,22 +477,59 @@
         finally{busy=false;$("commandSend").disabled=false;$("commandMode").disabled=false}
       });
 
-      $("voiceBtn").addEventListener("click",()=>{
-        if(recognition){recognition.stop();return}
-        const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
-        if(!SpeechRecognition){result("voiceUnsupported");$("command").focus();return}
-        const active=new SpeechRecognition();recognition=active;active.lang=voiceLocales[lang];active.interimResults=false;
-        active.onstart=()=>{$("voiceLabel").textContent=t("listening");result("")};
-        active.onresult=e=>{$("command").value=e.results[0][0].transcript;updatePlatformLinks();$("command").focus()};
-        active.onerror=()=>result("voiceError");
-        active.onend=()=>{recognition=null;$("voiceLabel").textContent=t("speak")};
-        try{active.start()}catch{recognition=null;$("voiceLabel").textContent=t("speak");result("voiceError")}
+      function stopVoiceStream(){if(voiceTimer){clearTimeout(voiceTimer);voiceTimer=null}if(voiceStream){voiceStream.getTracks().forEach(track=>track.stop());voiceStream=null}}
+      function finishVoice(){recognition=null;busy=false;$("voiceBtn").disabled=false;$("commandSend").disabled=false;$("commandMode").disabled=false;$("voiceLabel").textContent=t("speak")}
+      async function sendVoice(blob,run,selectedLang,locality,position){
+        if(run!==voiceRun)return;
+        $("voiceBtn").disabled=true;$("voiceLabel").textContent=t("voicePreparing");result("working");
+        try{
+          if(blob.size<100){result("voiceError");return}
+          const type=blob.type.split(";")[0],ext=type==="audio/mp4"?"m4a":type==="audio/ogg"?"ogg":"webm";
+          const form=new FormData();form.append("audio",blob,"command."+ext);form.append("language",selectedLang);form.append("locality",locality);if(position)form.append("position",JSON.stringify(position));
+          const response=await fetch("/api/command",{method:"POST",body:form,signal:AbortSignal.timeout(85000)});
+          let data;try{data=await response.json()}catch{data={error:"providerError"}}
+          if(run!==voiceRun||!started||$("home").hidden)return;
+          if(!response.ok){result(Object.prototype.hasOwnProperty.call(serviceText.en,data.error)||data.error==="voiceError"?data.error:"providerError");return}
+          if(data.mode!=="voice"){result("providerError");return}
+          $("command").value=data.intent==="web"?(data.query||data.transcript):data.transcript;
+          if(data.intent==="web"||data.intent==="places"){$("commandMode").value=data.intent;syncMode()}
+          if(data.intent==="places")analytics("Search","Google Places");
+          updatePlatformLinks();result("");
+          if(Array.isArray(data.places))showOutput({mode:"places",places:data.places});else{clearOutput();$("commandOutput").hidden=false}
+          const p=document.createElement("p");p.className="translated-text";p.dir="auto";p.textContent=data.answer||"";$("commandOutput").prepend(p);
+          if(data.needsLocation)$("searchLocality").focus();
+          if(data.audio&&typeof data.audio==="string"&&data.audio.length<700000){
+            const audio=$("voiceAudio");audio.src="data:audio/wav;base64,"+data.audio;$("voicePlayer").hidden=false;
+            try{await audio.play()}catch{/* user may tap the visible playback controls */}
+          }
+        }catch{if(run===voiceRun)result("providerError")}
+        finally{if(run===voiceRun)finishVoice()}
+      }
+      $("voiceBtn").addEventListener("click",async()=>{
+        if(recognition&&recognition.state==="recording"){recognition.stop();return}
+        if(busy)return;
+        if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder){result("voiceMicUnavailable");$("command").focus();return}
+        const run=++voiceRun,selectedLang=lang,locality=searchPosition&&!$("searchLocality").value.trim()?"":localityText(),position=locality?null:searchPosition;
+        busy=true;$("voiceBtn").disabled=true;$("commandSend").disabled=true;$("commandMode").disabled=true;clearOutput();result("");$("voiceLabel").textContent=t("voicePreparing");
+        try{
+          const stream=await navigator.mediaDevices.getUserMedia({audio:true,video:false});
+          if(run!==voiceRun){stream.getTracks().forEach(track=>track.stop());return}voiceStream=stream;
+          const mime=["audio/webm;codecs=opus","audio/mp4","audio/ogg;codecs=opus"].find(x=>MediaRecorder.isTypeSupported(x));
+          const recorder=mime?new MediaRecorder(stream,{mimeType:mime,audioBitsPerSecond:48000}):new MediaRecorder(stream);
+          recognition=recorder;const parts=[];
+          recorder.ondataavailable=e=>{if(e.data.size)parts.push(e.data)};
+          recorder.onerror=()=>{stopVoiceStream();if(run===voiceRun){voiceRun++;result("voiceError");finishVoice()}};
+          recorder.onstop=()=>{stopVoiceStream();if(run===voiceRun){const blob=new Blob(parts,{type:recorder.mimeType||parts[0]?.type||"audio/webm"});sendVoice(blob,run,selectedLang,locality,position)}};
+          recorder.start();$("voiceBtn").disabled=false;$("voiceLabel").textContent=t("voiceRecording");
+          voiceTimer=setTimeout(()=>{if(recorder.state==="recording")recorder.stop()},5000);
+        }catch{stopVoiceStream();if(run===voiceRun){result("voiceMicUnavailable");finishVoice()}}
       });
+      window.addEventListener("pagehide",()=>{voiceRun++;if(recognition?.state==="recording")recognition.stop();stopVoiceStream()});
       $("backBtn").addEventListener("click",()=>{location.hash="#/home";route()});
-      $("resetBtn").addEventListener("click",()=>{started=false;analyticsCategory="general";write("bssi.started",null);$("command").value="";$("searchLocality").value="";$("searchCountry").value="";write("bssi.country",null);updatePlatformLinks();locationRequest++;searchPosition=null;searchStatus("");clearOutput();result("");location.hash="#/home";route();$("contact").focus()});
+      $("resetBtn").addEventListener("click",()=>{voiceRun++;if(recognition?.state==="recording")recognition.stop();stopVoiceStream();finishVoice();started=false;analyticsCategory="general";write("bssi.started",null);$("command").value="";$("searchLocality").value="";$("searchCountry").value="";write("bssi.country",null);updatePlatformLinks();locationRequest++;searchPosition=null;searchStatus("");clearOutput();result("");location.hash="#/home";route();$("contact").focus()});
       window.addEventListener("hashchange",route);translate();syncMode();
       // Country-only detection via hosting edge; do not use GPS or language preference.
-      fetch("/api/command",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{$("mexicoBrand").hidden=data?.isMexico!==true;$("pakistanBrand").hidden=data?.isPakistan!==true}).catch(()=>{});
+      fetch("/api/command",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{$("mexicoBrand").hidden=data?.isMexico!==true;$("pakistanBrand").hidden=data?.isPakistan!==true;if(supported(data?.suggestedLanguage)){geoLanguage=data.suggestedLanguage;if(!read("bssi.lang")&&lang!==geoLanguage&&!busy){lang=geoLanguage;translate()}}}).catch(()=>{});
     })();
   </script>
 </body>
