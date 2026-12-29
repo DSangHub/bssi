@@ -42,7 +42,7 @@ async function searchPlaces(text,lang,position,locality){
   const places=(data.places||[]).slice(0,8).map(p=>({id:p.id,name:p.displayName?.text||"",address:p.formattedAddress||"",url:p.googleMapsUri||"",attributions:(p.attributions||[]).map(a=>({name:a.provider||"",url:a.providerUri||""}))})).filter(p=>p.name);
   return json({mode:"places",places});
 }
-export function GET(req){return json({ok:true,...configured(),isMexico:req?.headers?.get("x-vercel-ip-country")==="MX"})}
+export function GET(req){return json({ok:true,...configured(),isMexico:req?.headers?.get("x-vercel-ip-country")==="MX",isPakistan:req?.headers?.get("x-vercel-ip-country")==="PK"})}
 export async function POST(req){
   // Same-origin browser requests only; local per-instance throttling is a first layer.
   const origin=req.headers.get("origin");
