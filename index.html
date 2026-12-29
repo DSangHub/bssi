@@ -169,7 +169,7 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand-stack"><a class="brand" href="#/home" aria-label="Bssi.app home"><span class="logo-mark" aria-hidden="true"><span class="lm-b">b</span><span class="lm-o">o</span></span><span>ssi<span class="logo-dot">.app</span></span></a><span class="brand-local" id="mexicoBrand" lang="es" dir="ltr" hidden>Inteligencia del Jefe</span></div>
+    <div class="brand-stack"><a class="brand" href="#/home" aria-label="Bssi.app home"><span class="logo-mark" aria-hidden="true"><span class="lm-b">b</span><span class="lm-o">o</span></span><span>ssi<span class="logo-dot">.app</span></span></a><span class="brand-local" id="mexicoBrand" lang="es" dir="ltr" hidden>Inteligencia del Jefe</span><span class="brand-local" id="pakistanBrand" lang="ur" dir="rtl" hidden>باس کی ذہانت</span></div>
     <select class="lang-pill" id="langPill" aria-label="Language"><option value="en" lang="en">English</option><option value="sw" lang="sw">Kiswahili</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="hi" lang="hi">हिन्दी</option><option value="pa" lang="pa">ਪੰਜਾਬੀ</option><option value="ur" lang="ur">اردو</option><option value="ar" lang="ar">العربية</option><option value="zh" lang="zh">简体中文</option><option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option><option value="id" lang="id">Bahasa Indonesia</option></select>
   </header>
   <main id="main" class="main">
@@ -486,7 +486,7 @@
       $("resetBtn").addEventListener("click",()=>{started=false;analyticsCategory="general";write("bssi.started",null);$("command").value="";$("searchLocality").value="";$("searchCountry").value="";write("bssi.country",null);updatePlatformLinks();locationRequest++;searchPosition=null;searchStatus("");clearOutput();result("");location.hash="#/home";route();$("contact").focus()});
       window.addEventListener("hashchange",route);translate();syncMode();
       // Country-only detection via hosting edge; do not use GPS or language preference.
-      fetch("/api/command",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{$("mexicoBrand").hidden=data?.isMexico!==true}).catch(()=>{});
+      fetch("/api/command",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{$("mexicoBrand").hidden=data?.isMexico!==true;$("pakistanBrand").hidden=data?.isPakistan!==true}).catch(()=>{});
     })();
   </script>
 </body>
