@@ -13,6 +13,16 @@
       location.replace("https://bssi-nu.vercel.app" + location.pathname + location.search + location.hash);
     }
   </script>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+    function bssiAnalyticsAllowed(){try{return localStorage.getItem("bssi.analytics.optout")!=="1" && navigator.globalPrivacyControl!==true && navigator.doNotTrack!=="1"}catch{return false}}
+    window.va("beforeSend",event=>{
+      if(!bssiAnalyticsAllowed())return null;
+      const clean=value=>{try{const url=new URL(value,location.origin);return url.origin+url.pathname}catch{return undefined}};
+      return {...event,url:clean(event.url||location.href),...(event.referrer?{referrer:clean(event.referrer)}:{})};
+    });
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
   <style>
     :root{color-scheme:light;--bg:#f7f9fa;--surface:#fff;--soft:#edf5f1;--text:#122a27;--muted:#526661;--border:#dbe5e1;--accent:#087a54;--accent-hover:#056641;--ink:#fff;--shadow:0 18px 60px -30px #123a3333;--font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
     *{box-sizing:border-box}
@@ -265,6 +275,11 @@
       const write = (key,value) => {try{value===null?sessionStorage.removeItem(key):sessionStorage.setItem(key,value)}catch{}};
       let lang=supported(read("bssi.lang"))?read("bssi.lang"):"en", started=read("bssi.started")==="yes";
       let recognition=null, statusKey="", resultKey="", searchPosition=null, locKey="", busy=false;
+      let analyticsCategory="general";
+      function analytics(name,channel){
+        if(!bssiAnalyticsAllowed())return;
+        try{window.va("event",{name,data:{channel,category:analyticsCategory,language:lang}})}catch{}
+      }
       const t=key=>dailyText[lang]?.[key]||dailyText.en[key]||serviceText[lang][key]||catalogs[lang][key]||serviceText.en[key]||en[key]||key;
       const status=key=>{statusKey=key;$("onboardStatus").textContent=key?t(key):""};
       const result=key=>{resultKey=key;$("voiceResult").hidden=!key;$("voiceResult").textContent=key?t(key):""};
@@ -326,11 +341,16 @@
       $("guestBtn").addEventListener("click",()=>{beginGuest();$("command").focus()});
       document.querySelectorAll("[data-topic]").forEach(button=>button.addEventListener("click",()=>{
         const topic=topics[button.dataset.topic];if(!topic||busy)return;
+        analyticsCategory=button.dataset.topic;
         if(!started)beginGuest();
         $("commandMode").value=topic.mode;syncMode();
         $("command").value=t(topic.queryKey);updatePlatformLinks();$("command").focus();
       }));
       $("command").addEventListener("input",updatePlatformLinks);
+      for(const [id,channel,isSearch] of [["googleLink","Google",true],["facebookLink","Facebook",true],["whatsappLink","WhatsApp",false]]){
+        const a=$(id);const onOutbound=e=>{if(e.type==="auxclick"&&e.button!==1)return;if($("platformActions").hidden||!a.href)return;analytics("URL Click",channel);if(isSearch)analytics("Search",channel)};
+        a.addEventListener("click",onOutbound);a.addEventListener("auxclick",onOutbound);
+      }
       $("searchCountry").addEventListener("change",()=>{write("bssi.country",$("searchCountry").value);searchPosition=null;locationRequest++;searchStatus("");updatePlatformLinks()});
       $("onboardForm").addEventListener("submit",e=>{
         e.preventDefault();
@@ -417,7 +437,7 @@
           const row=document.createElement("article");row.className="place-row";
           const name=document.createElement("strong");name.textContent=place.name;name.dir="auto";row.append(name);
           if(place.address){const p=document.createElement("p");p.textContent=place.address;p.dir="auto";row.append(p)}
-          const maps=link(place.url,t("mapsOpen"));if(maps&&/^https:\/\/(?:www\.|maps\.)?google\.com\//.test(maps.href))row.append(maps);
+          const maps=link(place.url,t("mapsOpen"));if(maps&&/^https:\/\/(?:www\.|maps\.)?google\.com\//.test(maps.href)){const trackClick=e=>{if(e.type!=="auxclick"||e.button===1)analytics("URL Click","Google Maps")};maps.addEventListener("click",trackClick);maps.addEventListener("auxclick",trackClick);row.append(maps)}
           for(const source of place.attributions||[]){if(!source.name)continue;const p=document.createElement("p");const a=link(source.url,source.name);if(a)p.append(a);else p.textContent=source.name;row.append(p)}
           out.append(row);
         }
@@ -428,6 +448,7 @@
         const mode=$("commandMode").value,locality=searchPosition&&!$("searchLocality").value.trim()?"":localityText();
         if(mode==="web"){updatePlatformLinks();$("googleLink").focus();return}
         if(mode==="places"&&!locality&&!searchPosition){result("locationRequired");$("searchLocality").focus();return}
+        if(mode==="places")analytics("Search","Google Places");
         busy=true;$("commandSend").disabled=true;$("commandMode").disabled=true;clearOutput();result("working");
         try{
           const response=await fetch("/api/command",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({mode,text,language:lang,target:$("targetLanguage").value,...(mode==="places"?{locality,position:locality?null:searchPosition}:{})})});
@@ -451,7 +472,7 @@
         try{active.start()}catch{recognition=null;$("voiceLabel").textContent=t("speak");result("voiceError")}
       });
       $("backBtn").addEventListener("click",()=>{location.hash="#/home";route()});
-      $("resetBtn").addEventListener("click",()=>{started=false;write("bssi.started",null);$("command").value="";$("searchLocality").value="";$("searchCountry").value="";write("bssi.country",null);updatePlatformLinks();locationRequest++;searchPosition=null;searchStatus("");clearOutput();result("");location.hash="#/home";route();$("contact").focus()});
+      $("resetBtn").addEventListener("click",()=>{started=false;analyticsCategory="general";write("bssi.started",null);$("command").value="";$("searchLocality").value="";$("searchCountry").value="";write("bssi.country",null);updatePlatformLinks();locationRequest++;searchPosition=null;searchStatus("");clearOutput();result("");location.hash="#/home";route();$("contact").focus()});
       window.addEventListener("hashchange",route);translate();syncMode();
     })();
   </script>
