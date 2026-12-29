@@ -35,6 +35,9 @@
     button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid #b07821;outline-offset:3px}
     .topbar{max-width:1160px;width:100%;margin:auto auto 0;display:flex;justify-content:space-between;align-items:center;padding:24px clamp(20px,4vw,48px)}
     .brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;letter-spacing:-2px;font-weight:850;font-size:34px;line-height:1}
+    .brand-stack{display:inline-flex;flex-direction:column;align-items:center;gap:5px;flex-shrink:0}
+    .brand-local{font-size:13px;font-weight:750;line-height:1.25;color:#153c75;letter-spacing:0;text-align:center}
+    @media(prefers-color-scheme:dark){.brand-local{color:#9cc5ff}}
     .logo-mark{background:var(--accent);color:white;width:43px;height:43px;position:relative;display:block;flex:none;border-radius:13px;letter-spacing:0;overflow:hidden}
     .lm-b{position:absolute;left:9px;bottom:3px;font-size:35px;font-weight:850;line-height:1;letter-spacing:-2px}
     .lm-o{position:absolute;left:23px;top:2px;font-size:21px;color:#ff4545;font-weight:850;line-height:1;transform:rotate(-24deg);transform-origin:50% 80%;letter-spacing:-1px}
@@ -166,7 +169,7 @@
 </head>
 <body>
   <header class="topbar">
-    <a class="brand" href="#/home" aria-label="Bssi.app home"><span class="logo-mark" aria-hidden="true"><span class="lm-b">b</span><span class="lm-o">o</span></span><span>ssi<span class="logo-dot">.app</span></span></a>
+    <div class="brand-stack"><a class="brand" href="#/home" aria-label="Bssi.app home"><span class="logo-mark" aria-hidden="true"><span class="lm-b">b</span><span class="lm-o">o</span></span><span>ssi<span class="logo-dot">.app</span></span></a><span class="brand-local" id="mexicoBrand" lang="es" dir="ltr" hidden>Inteligencia del Jefe</span></div>
     <select class="lang-pill" id="langPill" aria-label="Language"><option value="en" lang="en">English</option><option value="sw" lang="sw">Kiswahili</option><option value="es" lang="es">Español</option><option value="fr" lang="fr">Français</option><option value="hi" lang="hi">हिन्दी</option><option value="pa" lang="pa">ਪੰਜਾਬੀ</option><option value="ur" lang="ur">اردو</option><option value="ar" lang="ar">العربية</option><option value="zh" lang="zh">简体中文</option><option value="ja" lang="ja">日本語</option><option value="ko" lang="ko">한국어</option><option value="id" lang="id">Bahasa Indonesia</option></select>
   </header>
   <main id="main" class="main">
@@ -482,6 +485,8 @@
       $("backBtn").addEventListener("click",()=>{location.hash="#/home";route()});
       $("resetBtn").addEventListener("click",()=>{started=false;analyticsCategory="general";write("bssi.started",null);$("command").value="";$("searchLocality").value="";$("searchCountry").value="";write("bssi.country",null);updatePlatformLinks();locationRequest++;searchPosition=null;searchStatus("");clearOutput();result("");location.hash="#/home";route();$("contact").focus()});
       window.addEventListener("hashchange",route);translate();syncMode();
+      // Country-only detection via hosting edge; do not use GPS or language preference.
+      fetch("/api/command",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{$("mexicoBrand").hidden=data?.isMexico!==true}).catch(()=>{});
     })();
   </script>
 </body>
